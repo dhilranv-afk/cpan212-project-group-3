@@ -42,7 +42,7 @@ return (
             onChange={(error) => setQuery(error.target.value)}
             placeholder="Search by title"
             />
-            <button type="sumbit" disabled={searching}>
+            <button type="submit" disabled={searching}>
                 {searching ? 'Searching...' : 'Search'}
             </button>
         </form>

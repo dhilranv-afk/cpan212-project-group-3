@@ -3,17 +3,45 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 //separate component for the slower part
-async function ExternalBookInfo({ goalTitle }) {
-  //simulate or perform a slower fetch to an external API, like OpenLibrary
-  const extRes = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(goalTitle)}`);
-  const extData = await extRes.json();
 
-  return (
-    <div className="external-info">
-      <h3>Open Library Suggestions:</h3>
-      <p>Found {extData.numFound || 0} matching books</p>
-    </div>
-  );
+// Fetch external book information through the Express API.
+async function ExternalBookInfo({ goalTitle }) {
+  try {
+    const res = await fetch(
+      `${process.env.API_URL}/api/books/search?q=${encodeURIComponent(goalTitle)}`,
+      { cache: "no-store" }
+    );
+
+    if (!res.ok) {
+      return (
+        <div className="external-info">
+          <h3>Open Library Suggestions:</h3>
+          <p>Book suggestions are currently unavailable.</p>
+        </div>
+      );
+    }
+
+    const data = await res.json();
+
+    return (
+      <div className="external-info">
+        <h3>Open Library Suggestions:</h3>
+        <p>Found {data.total || 0} matching books.</p>
+        {data.results?.slice(0, 5).map((book) => (
+          <p key={book.externalKey}>
+            {book.title} — {book.author || "Unknown author"}
+          </p>
+        ))}
+      </div>
+    );
+  } catch (error) {
+    return (
+      <div className="external-info">
+        <h3>Open Library Suggestions:</h3>
+        <p>Book suggestions are currently unavailable.</p>
+      </div>
+    );
+  }
 }
 
 
