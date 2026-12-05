@@ -106,7 +106,7 @@ export default async function GoalsPage({ searchParams }) {
 
       {pages > 0 && (
         <nav>
-          {page > 1 && <Link href={buildHref(params, { page: page = 1 })}>← Previous</Link>}
+          {page > 1 && <Link href={buildHref(params, { page: page - 1 })}>← Previous</Link>}
           <span> Page {page} of {pages} ({total} goals) </span>
           {page < pages && <Link href={buildHref(params, { page: page + 1 })}>Next →</Link>}
         </nav>
