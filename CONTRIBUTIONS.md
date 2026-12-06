@@ -32,3 +32,20 @@ Contributions:
 - Integrated frontend authentication context, registration, login, logout, and protected-page behavior.
 - Added a one-time legacy-data migration to assign existing M4 goals to the explicitly designated account while preserving existing entries.
 - Tested authentication, logout, session invalidation, resource ownership, unauthorized access, and existing M4 data preservation.
+
+## M6: Production deployment and testing
+
+Member: Ranveer Singh Dhillon
+
+Contributions:
+- Prepared the frontend and API for production deployment.
+- Configured the Express API deployment on Render.
+- Connected the production API to MongoDB Atlas.
+- Configured the Next.js frontend deployment on Vercel.
+- Set up production environment variables and frontend-to-backend communication.
+- Updated deployment documentation in the root README.md.
+- Updated and secured frontend dependencies and verified the production build.
+- Tested production registration, login, logout, and authenticated user sessions.
+- Tested goal creation, editing, deletion, and entry creation in production.
+- Verified goal filtering, sorting, pagination, and Open Library book search.
+- Checked the production application's mobile responsiveness.
