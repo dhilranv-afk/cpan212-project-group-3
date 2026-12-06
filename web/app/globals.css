@@ -1,0 +1,29 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #ddd;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+}
+
+main {
+  padding: 2rem;
+}
+
+.error {
+  color: red;
+}
+
+.notice {
+  background: #e6f4ea;
+  border: 1px solid #a3d9a5;
+  padding: 1rem;
+}
