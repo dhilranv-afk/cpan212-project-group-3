@@ -232,3 +232,24 @@ curl -i -b cookies.txt http://localhost:4000/api/auth/me
 
 curl -i -b cookies.txt -X POST http://localhost:4000/api/auth/logout
 ```
+
+## M6: Production deployment screenshots
+
+The following screenshots document the deployed PageTurner application and its
+production functionality.
+
+### Application screenshots
+
+| Evidence | Screenshot |
+|---|---|
+| Homepage | ![Homepage](docs/m6/screenshots/01-homepage.png) |
+| Login | ![Login](docs/m6/screenshots/02-login.png) |
+| Registration | ![Registration](docs/m6/screenshots/03-registration.png) |
+| Goals and filters | ![Goals and filters](docs/m6/screenshots/04-goals-filters.png) |
+| Goal details and entries | ![Goal details](docs/m6/screenshots/05-goal-details.png) |
+| Goal create/edit form | ![Goal form](docs/m6/screenshots/06-goal-form.png) |
+| Open Library search | ![Books search](docs/m6/screenshots/07-books-search.png) |
+| Mobile layout | ![Mobile layout](docs/m6/screenshots/08-mobile-layout.png) |
+| Vercel production deployment | ![Vercel deployment](docs/m6/screenshots/09-vercel-deployment.png) |
+
+All original PNG files are available in `docs/m6/screenshots/`.
