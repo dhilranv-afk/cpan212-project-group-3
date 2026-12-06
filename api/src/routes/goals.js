@@ -1,14 +1,20 @@
 import { Router } from 'express';
 import {
-  listGoals, getGoal, createGoal, updateGoal, deleteGoal,
+    listGoals,
+    getGoal,
+    createGoal,
+    updateGoal,
+    deleteGoal,
 } from '../controllers/goalsController.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
-//run these functions when a request arrives
+// Every goal operation requires an authenticated session.
+router.use(requireAuth);
+
 router.get('/', listGoals);
 router.get('/:id', getGoal);
-//Mongoose schema validation now runs in the create/update, dont need previous validate
 router.post('/', createGoal);
 router.put('/:id', updateGoal);
 router.delete('/:id', deleteGoal);

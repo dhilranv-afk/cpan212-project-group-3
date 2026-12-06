@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { useNotification } from '../../../NotificationContext';
+import { useAuth } from '../../../AuthContext';
 
 
 export default function EditGoalPage({ params }) {
@@ -13,6 +14,11 @@ export default function EditGoalPage({ params }) {
 
   const router = useRouter();
   const { notify } = useNotification(); //get the notify function from the notification context
+  const { user, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !user) router.replace('/login');
+  }, [authLoading, user, router]);
 
   //state management for the goal data, loading state, request submission and validation errors
   const [goal, setGoal] = useState(null);
@@ -26,8 +32,12 @@ export default function EditGoalPage({ params }) {
     async function loadGoal() {
       try {
         //params must be awaited if accessed asynchronously because they are a promise in server components
-        const resolvedParams = await params; //resolve the promise to get the actual params
-        const res = await fetch(`/api/goals/${resolvedParams.id}`);
+        const res = await fetch(`/api/goals/${id}`);
+
+        if (res.status === 401) {
+          router.replace('/login');
+          return;
+        }
 
         if (res.ok) {
           const data = await res.json();
@@ -44,7 +54,7 @@ export default function EditGoalPage({ params }) {
     if(id) {
       loadGoal(); //only load if id is available
     }
-  }, [id]); //pass id into useEffect array ensures this runs only once when the component mounts
+  }, [id, router]); //reload when the goal ID changes
 
   //handle form submission
   async function handleSubmit(event) {
@@ -100,6 +110,8 @@ export default function EditGoalPage({ params }) {
   }
 
     //render loading state while fetching initial goal data
+    if (authLoading) return <p>Checking authentication...</p>;
+    if (!user) return <p>Redirecting to login...</p>;
     if (loading) return <p>Loading edit form...</p>;
     //render error message if loading failed
     if (!goal) return <p>{message || 'Goal not found'}</p>;
