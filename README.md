@@ -1,5 +1,72 @@
 # CPAN212 Project Group 3 - Reading Goal Tracker App (PageTurner) using Open Library API
 
+## M6: Production Deployment
+
+### Live Application
+
+- **Frontend:** https://cpan212-project-group-3.vercel.app
+- **Backend API:** https://pageturner-api-p0pn.onrender.com
+- **Frontend hosting:** Vercel
+- **Backend hosting:** Render
+- **Database:** MongoDB Atlas
+
+### Production Architecture
+
+PageTurner uses a separately deployed Next.js frontend and Express backend.
+
+1. The Next.js frontend is deployed on Vercel.
+2. The Express API is deployed on Render.
+3. MongoDB Atlas provides persistent database storage.
+4. The frontend communicates with the backend through the `API_URL` environment variable and the Next.js API rewrite.
+5. The Express API communicates with Open Library for external book search.
+
+### Production Environment Variables
+
+Configure these variables in the respective hosting platforms. Do not commit credentials or secret values.
+
+**Render API environment:**
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string, including the `pageturner` database |
+| `SESSION_SECRET` | Secret used to sign session cookies |
+| `CONTACT_EMAIL` | Contact email included in Open Library requests |
+| `NODE_ENV` | Set to `production` |
+
+**Vercel frontend environment:**
+
+| Variable | Purpose |
+|---|---|
+| `API_URL` | Set to `https://pageturner-api-p0pn.onrender.com` |
+
+### Deployment Configuration
+
+**Render**
+- Root directory: `api`
+- Build command: `npm install`
+- Start command: `npm start`
+- Node.js: 24.x
+
+**Vercel**
+- Root directory: `web`
+- Framework preset: Next.js
+- Build command: `npm run build`
+- Install command: `npm install`
+- Production branch: `vercel-deploy`
+- Node.js: 24.x
+
+### Production Verification
+
+The deployed application was tested for:
+- Homepage access and frontend deployment
+- User login and logout
+- Authenticated goal operations
+- Entry creation
+- Goal filtering, sorting, and pagination
+- External Open Library book search
+- Mobile responsiveness
+- Frontend-to-backend connectivity
+
 ## Running the project
 
 PageTurner has two apps, and both must be running at the same time in two terminals
