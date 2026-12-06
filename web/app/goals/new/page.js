@@ -1,13 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useNotification } from '../../NotificationContext';
+import { useAuth } from '../../AuthContext';
 
 
 export default function NewGoalPage() {
   const router = useRouter();
   const { notify } = useNotification();
+  const { user, loading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !user) router.replace('/login');
+  }, [authLoading, user, router]);
 
   //state is the value the page remembers, one changes and react re-renders the page
   const [submitting, setSubmitting] = useState(false); //true when the form is being submitted
@@ -69,6 +75,9 @@ export default function NewGoalPage() {
       setSubmitting(false);
     }
   }
+
+  if (authLoading) return <p>Checking authentication...</p>;
+  if (!user) return <p>Redirecting to login...</p>;
 
   return (
     <div>

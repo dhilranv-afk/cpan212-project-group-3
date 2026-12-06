@@ -79,3 +79,44 @@ curl -i -X POST http://localhost:4000/api/entries \
   -H "Content-Type: application/json" \
   -d '{"goal":"real-goal","title":"Yes","author":"Mary Sue","pages":474}'
 ```
+
+## M5 authentication and security tests
+
+All goal and entry endpoints require an authenticated session.
+
+### Authentication endpoints
+
+| Method | Endpoint | Expected response |
+|---|---|---|
+| POST | `/api/auth/register` | `201 Created` |
+| POST | `/api/auth/login` | `200 OK` |
+| POST | `/api/auth/logout` | `200 OK` |
+| GET | `/api/auth/me` | `200 OK` when authenticated |
+
+Registration and login accept JSON containing `email` and `password`.
+Passwords must be between 8 and 128 characters and are hashed using bcryptjs.
+
+### Sessions
+
+The API uses express-session with connect-mongo to store sessions in MongoDB.
+The session cookie is named `pageturner.sid` and uses HttpOnly and SameSite=Lax.
+In production, the Secure cookie option is enabled.
+
+### Authorization
+
+- Every goal belongs to a registered user through `Goal.user`.
+- Entries belong to goals through `Entry.goal`.
+- Goal and entry routes require authentication.
+- Users can only access their own resources.
+- Unauthenticated requests return `401 Unauthorized`.
+- Access to another user's resources returns `403 Forbidden`.
+
+### Security implementation
+
+- Passwords are hashed using bcryptjs with 12 salt rounds.
+- Sessions are stored in MongoDB using connect-mongo.
+- Helmet supplies HTTP security headers.
+- Registration and login are limited to 10 attempts per 15 minutes.
+- Request bodies are limited to 100 KB.
+
+Do not commit `.env` files, database credentials, session secrets, or cookie jars.

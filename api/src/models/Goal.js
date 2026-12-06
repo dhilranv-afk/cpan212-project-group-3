@@ -20,6 +20,12 @@ const dateRule = {
 //describes the shape of a goal and rules for every goal
 const goalSchema = new mongoose.Schema(
     {
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            required: [true, 'Goal owner is required'],
+            index: true,
+        },
         title: {
             type: String,
             required: [true, 'is required'],

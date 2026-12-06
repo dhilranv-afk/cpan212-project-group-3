@@ -98,3 +98,70 @@ Example: `GET /api/goals?goalType=books&year=2026&sort=-title&page=2&limit=5`
 ### AI Use: 
 
 Throughout the project, Claude was used to understand ideas/concepts, helped to provide assistance with structuring, and some troubleshooting such as helping find typos (had a particularly annoying time with a typo in the CastError check)
+
+## M5: Authentication and security
+
+PageTurner uses session-based authentication.
+
+### Authentication endpoints
+
+| Method | Endpoint | Purpose | Expected response |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register an account | `201` |
+| POST | `/api/auth/login` | Log in | `200` |
+| POST | `/api/auth/logout` | Log out | `200` |
+| GET | `/api/auth/me` | Get the current authenticated user | `200` |
+
+Registration and login accept JSON containing `email` and `password`.
+Passwords must be between 8 and 128 characters and are hashed using bcryptjs.
+
+### Sessions
+
+The API uses express-session with connect-mongo to store sessions in MongoDB.
+The session cookie is named `pageturner.sid` and uses HttpOnly and SameSite=Lax.
+In production, the Secure cookie option is enabled.
+
+Configure SESSION_SECRET in api/.env. Never commit .env files or share secrets.
+
+### Resource ownership and protected routes
+
+- Every goal belongs to a registered user through Goal.user.
+- Entries belong to goals through Entry.goal; access is authorized through the owning goal.
+- Goal and entry routes require authentication.
+- Users can only list and modify their own resources.
+- Accessing another user's resource returns 403 Forbidden.
+- Unauthenticated requests return 401 Unauthorized.
+
+### Additional security
+
+- Helmet sets HTTP security headers.
+- Registration and login are rate-limited to 10 attempts per 15 minutes.
+- Request bodies are limited to 100 KB.
+- Authentication uses server-side sessions.
+
+### Legacy M4 data migration
+
+The one-time migration script is api/scripts/migrateLegacyGoals.js.
+It supports a dry-run mode and requires an explicitly designated registered
+account before assigning ownership to existing M4 goals.
+
+Review the dry-run output and confirm the intended account before applying
+the migration.
+
+After migration, existing M4 goals and entries are preserved.
+**Do not run npm run seed against this database**, because the seed script
+deletes existing goals and entries before recreating seed data.
+
+### Authentication testing
+
+Use a cookie jar with curl to preserve the login session:
+
+```bash
+curl -i -c cookies.txt -X POST http://localhost:4000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"student@example.com","password":"your-password"}'
+
+curl -i -b cookies.txt http://localhost:4000/api/auth/me
+
+curl -i -b cookies.txt -X POST http://localhost:4000/api/auth/logout
+```

@@ -1,77 +1,91 @@
-import { Suspense } from "react";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-
-//separate component for the slower part
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { notFound, redirect } from 'next/navigation';
 
 // Fetch external book information through the Express API.
 async function ExternalBookInfo({ goalTitle }) {
+  let data = null;
+
   try {
     const res = await fetch(
       `${process.env.API_URL}/api/books/search?q=${encodeURIComponent(goalTitle)}`,
-      { cache: "no-store" }
+      { cache: 'no-store' }
     );
 
-    if (!res.ok) {
-      return (
-        <div className="external-info">
-          <h3>Open Library Suggestions:</h3>
-          <p>Book suggestions are currently unavailable.</p>
-        </div>
-      );
+    if (res.ok) {
+      data = await res.json();
     }
-
-    const data = await res.json();
-
-    return (
-      <div className="external-info">
-        <h3>Open Library Suggestions:</h3>
-        <p>Found {data.total || 0} matching books.</p>
-        {data.results?.slice(0, 5).map((book) => (
-          <p key={book.externalKey}>
-            {book.title} — {book.author || "Unknown author"}
-          </p>
-        ))}
-      </div>
-    );
-  } catch (error) {
-    return (
-      <div className="external-info">
-        <h3>Open Library Suggestions:</h3>
-        <p>Book suggestions are currently unavailable.</p>
-      </div>
-    );
+  } catch {
+    // Keep the goal detail page available if Open Library is unavailable.
   }
+
+  return (
+    <div className="external-info">
+      <h3>Open Library Suggestions:</h3>
+
+      {!data ? (
+        <p>Book suggestions are currently unavailable.</p>
+      ) : (
+        <>
+          <p>Found {data.total || 0} matching books.</p>
+
+          {data.results?.slice(0, 5).map((book) => (
+            <p key={book.externalKey}>
+              {book.title} — {book.author || 'Unknown author'}
+            </p>
+          ))}
+        </>
+      )}
+    </div>
+  );
 }
 
-
 export default async function GoalDetailPage({ params }) {
-  //fetch data using the dynamic route parameter from the API ex. fetch('/api/goals/abc') for /goals/abc
   const { id } = await params;
+  const cookieStore = await cookies();
 
-  //fetch the main goal data from the API
-  const res = await fetch(`${process.env.API_URL}/api/goals/${id}`, {
-    cache: "no-store",
-  });
-  if (res.status === 404) notFound(); //if the API returns a 404, show the not-found page
-  if (!res.ok) throw new Error("Failed to fetch goal");
+  const res = await fetch(
+    `${process.env.API_URL}/api/goals/${id}`,
+    {
+      cache: 'no-store',
+      headers: {
+        Cookie: cookieStore.toString(),
+      },
+    }
+  );
+
+  if (res.status === 401) {
+    redirect('/login');
+  }
+
+  if (res.status === 404 || res.status === 403) {
+    notFound();
+  }
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch goal (status ${res.status})`);
+  }
+
   const goal = await res.json();
 
   return (
     <div>
       <h2>{goal.title}</h2>
+
       <p>
         Goal: {goal.goalAmount} {goal.goalType} in {goal.year}
       </p>
+
       <p>
         {goal.startDate} to {goal.endDate}
       </p>
+
       <Link href={`/goals/${id}/edit`}>Edit Goal</Link>
 
-      {/* wrap the slower component in Suspense to show a fallback while it loads */}
       <Suspense fallback={<p>Loading external book data...</p>}>
         <ExternalBookInfo goalTitle={goal.title} />
-      </Suspense> 
+      </Suspense>
     </div>
   );
 }

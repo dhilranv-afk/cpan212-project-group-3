@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import Goal from '../models/Goal.js';
 import Entry from '../models/Entry.js';
 import { HttpError } from '../middleware/errors.js';
@@ -44,7 +43,7 @@ export async function listGoals(req, res) {
     const { goalType, year, q, sort } = req.query;
     const problems = []; //collects every bad query param to send together
 
-    const filter = {};
+    const filter = { user: req.session.userId };
 
     if (goalType !== undefined) {
         if (!GOAL_TYPES.includes(goalType)) {
@@ -119,6 +118,11 @@ export async function getGoal(req, res) {
     requireValidId(req.params.id, 'Goal');
     const goal = await Goal.findById(req.params.id);
     if (!goal) throw new HttpError(404, `Goal not found: ${req.params.id}`);
+
+    if (goal.user.toString() !== req.session.userId) {
+        throw new HttpError(403, 'You are not authorized to access this goal');
+    }
+
     res.status(200).json(goal);
 }
 
@@ -126,25 +130,40 @@ export async function getGoal(req, res) {
 //builds document, runs schema validation and saves it
 export async function createGoal(req, res) {
     //req.body is the json sent by the client
-    const goal = await Goal.create(pick(req.body));
+    const goal = await Goal.create({ ...pick(req.body), user: req.session.userId });
     res.status(201).json(goal);
 }
 
 //PUT /api/goals/:id
 export async function updateGoal(req, res) {
+    requireValidId(req.params.id, 'Goal');
+
+    const existingGoal = await Goal.findById(req.params.id);
+    if (!existingGoal) throw new HttpError(404, `Goal not found: ${req.params.id}`);
+
+    if (existingGoal.user.toString() !== req.session.userId) {
+        throw new HttpError(403, 'You are not authorized to update this goal');
+    }
+
     const goal = await Goal.findByIdAndUpdate(req.params.id, pick(req.body), {
-        returnDocument: 'after', //return the updated document
-        runValidators: true, //apply the schema rules to the update
+        returnDocument: 'after',
+        runValidators: true,
     });
-    if (!goal) throw new HttpError(404, `Goal not found: ${req.params.id}`);
-    res.status(200).json(goal)
+
+    res.status(200).json(goal);
 }
 
 //DELETE /api/goals/:id
 export async function deleteGoal(req, res) {
     requireValidId(req.params.id, 'Goal');
+    const existingGoal = await Goal.findById(req.params.id);
+    if (!existingGoal) throw new HttpError(404, `Goal not found: ${req.params.id}`);
+
+    if (existingGoal.user.toString() !== req.session.userId) {
+        throw new HttpError(403, 'You are not authorized to delete this goal');
+    }
+
     const goal = await Goal.findByIdAndDelete(req.params.id);
-    if (!goal) throw new HttpError(404, `Goal not found: ${req.params.id}`);
-    await Entry.deleteMany({ goal: goal._id}); //remove its entries too
+    await Entry.deleteMany({ goal: goal._id }); //remove its entries too
     res.status(204).send(); //204 means success, no content and sends with an empty body
 }
