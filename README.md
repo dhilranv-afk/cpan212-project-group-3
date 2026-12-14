@@ -253,3 +253,14 @@ production functionality.
 | Vercel production deployment | ![Vercel deployment](docs/m6/screenshots/09-vercel-deployment.png) |
 
 All original PNG files are available in `docs/m6/screenshots/`.
+
+## M6 Demo Account
+
+Use the following credentials to test the deployed application.
+
+- **Email:** pageturner.m6.test@gmail.com
+- **Password:** PT-M6-Demo!2026#Secure
+
+**Live Application:** https://cpan212-project-group-3.vercel.app
+
+**Backend API:** https://pageturner-api-p0pn.onrender.com
